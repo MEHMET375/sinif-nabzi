@@ -1,0 +1,30 @@
+Hücrenin enerji merkezi hangisidir?
+A) Ribozom
+B) Mitokondri
+C) Golgi cisimciği
+D) Lizozom
+Cevap: B
+Süre: 30
+
+$x^2 - 5x + 6 = 0$ denkleminin kökleri toplamı kaçtır?
+A) $-5$
+B) $5$
+C) $6$
+D) $\frac{5}{2}$
+Cevap: B
+Süre: 60
+
+Aşağıdaki integralin değeri kaçtır?
+$$\int_0^1 x\,dx$$
+A) $\frac{1}{2}$
+B) $1$
+C) $\frac{1}{3}$
+D) $2$
+Cevap: A
+Süre: 45
+
+Bitki hücresinde bulunup hayvan hücresinde bulunmayan yapı hangisidir?
+A) Mitokondri
+*B) Kloroplast
+C) Ribozom
+D) Çekirdek

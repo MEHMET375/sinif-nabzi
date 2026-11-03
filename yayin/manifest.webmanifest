@@ -1,0 +1,16 @@
+{
+  "name": "Sınıf Nabzı",
+  "short_name": "Sınıf Nabzı",
+  "description": "Derste anlatılanın sınıfça ne kadar anlaşıldığını ölçen canlı mini quiz.",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f2ee",
+  "theme_color": "#0e5a63",
+  "icons": [
+    { "src": "ikon/ikon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "ikon/ikon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "ikon/ikon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

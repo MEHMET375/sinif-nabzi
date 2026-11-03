@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sınıf Nabzı · Yönetici</title>
+  <meta name="theme-color" content="#0e5a63">
+  <meta name="robots" content="noindex">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="ikon/ikon-192.png">
+  <link rel="apple-touch-icon" href="ikon/apple-touch-icon.png">
+  <link rel="stylesheet" href="katex/katex.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="ust-bar">
+    <div class="logo"><span class="nokta"></span>Sınıf Nabzı · Yönetici</div>
+    <div class="sag" id="ust-sag"></div>
+  </header>
+
+  <main class="sayfa genis">
+    <section id="ekran-yukleniyor" data-ekran>
+      <div class="kutu ortala"><div class="donen"></div><p>Yükleniyor…</p></div>
+    </section>
+
+    <!-- GİRİŞ -->
+    <section id="ekran-giris" data-ekran hidden>
+      <div class="kutu" style="max-width:440px;margin:40px auto">
+        <h1>Yönetici girişi</h1>
+        <p class="soluk">Firebase'de oluşturduğunuz yönetici e-postası ve şifresiyle girin.</p>
+        <form id="giris-form">
+          <label for="eposta">E-posta</label>
+          <input id="eposta" type="email" autocomplete="username" required>
+          <label for="sifre">Şifre</label>
+          <input id="sifre" type="password" autocomplete="current-password" required>
+          <div id="giris-hata" class="uyari" hidden></div>
+          <button class="btn tam" style="margin-top:16px" type="submit">Giriş yap</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- PANEL -->
+    <section id="ekran-panel" data-ekran hidden>
+      <div class="kutu">
+        <div class="btn-satir" style="justify-content:space-between;align-items:center">
+          <h2 style="margin:0">Soru setlerim</h2>
+          <button class="btn" id="yeni-quiz">+ Yeni soru seti</button>
+        </div>
+        <ul class="liste" id="quiz-listesi" style="margin-top:8px"></ul>
+      </div>
+      <div class="kutu">
+        <h2>Son ders oturumları</h2>
+        <p class="soluk kucuk">Geçmiş oturumların sonuçlarını buradan tekrar açabilirsiniz.</p>
+        <ul class="liste" id="oturum-listesi"></ul>
+      </div>
+    </section>
+
+    <!-- DÜZENLEME -->
+    <section id="ekran-duzenle" data-ekran hidden>
+      <div class="kutu">
+        <label for="quiz-baslik" style="margin-top:0">Soru setinin adı (öğrenciler de görür)</label>
+        <input id="quiz-baslik" type="text" maxlength="120" placeholder="Örn. 5. hafta – Hücre bölünmesi">
+        <div id="soru-kartlari"></div>
+        <div class="btn-satir">
+          <button class="btn ikincil" id="soru-ekle">+ Soru ekle</button>
+          <button class="btn ikincil" id="toplu-ac">Metinden toplu ekle</button>
+        </div>
+        <div id="toplu-alan" hidden>
+          <label for="toplu-metin">Soruları aşağıdaki biçimde yapıştırın (sorular arasında boş satır bırakın)</label>
+          <textarea id="toplu-metin" rows="12" placeholder="Hücrenin enerji merkezi hangisidir?
+A) Ribozom
+B) Mitokondri
+C) Golgi
+D) Lizozom
+Cevap: B
+Süre: 30
+
+$x^2 - 5x + 6 = 0$ denkleminin kökleri toplamı kaçtır?
+A) $-5$
+B) $5$
+C) $6$
+D) $\frac{5}{2}$
+Cevap: B
+Süre: 60"></textarea>
+          <p class="soluk kucuk" style="margin-top:8px">Matematik için <code>$...$</code> (satır içi) ya da <code>$$...$$</code> (ayrı satır) kullanın. <code>Süre:</code> satırı isteğe bağlıdır; yazılmazsa 30 saniye.</p>
+          <div class="btn-satir" style="margin-top:10px">
+            <button class="btn" id="toplu-ekle">Soruları ekle</button>
+            <button class="btn ikincil" id="toplu-kapat">Vazgeç</button>
+          </div>
+          <div id="toplu-sonuc"></div>
+        </div>
+        <div id="duzenle-hata" class="uyari" hidden></div>
+        <div class="sabit-alt">
+          <button class="btn" id="kaydet">Kaydet</button>
+          <button class="btn ikincil" id="duzenle-geri">Panele dön</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CANLI OTURUM (projektör) -->
+    <section id="ekran-canli" data-ekran hidden class="canli">
+      <div id="canli-bekle" hidden>
+        <div class="kutu">
+          <div class="bekleme-izgara">
+            <div class="qr-kutu"><canvas id="qr"></canvas></div>
+            <div>
+              <h1 id="canli-baslik" style="font-size:clamp(28px,3vw,48px)"></h1>
+              <p>Telefon kamerasıyla karekodu okutun ya da adresi açıp kodu girin:</p>
+              <div class="buyuk-kod" id="canli-kod"></div>
+              <p class="adres" id="canli-adres"></p>
+              <div style="margin-top:18px"><span class="katilim-sayi" id="katilim-sayi">0</span> <span>öğrenci katıldı</span></div>
+            </div>
+          </div>
+          <div class="canli-alt">
+            <span class="soluk" id="bekle-soru-bilgi"></span>
+            <button class="btn buyuk" id="ilk-soru">1. soruyu başlat ▶</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="canli-soru" hidden>
+        <div class="soru-ust">
+          <span class="rozet" id="canli-soru-no" style="font-size:20px">Soru 1</span>
+          <span class="sayac" id="canli-sayac">30</span>
+        </div>
+        <div class="sure-cubuk" id="canli-sure-cubuk"><span></span></div>
+        <div class="soru-metni" id="canli-soru-metni"></div>
+        <div class="secenekler" id="canli-secenekler"></div>
+        <div class="canli-alt">
+          <span class="cevap-sayac" id="canli-cevap-sayac">Cevaplayan: 0 / 0</span>
+          <span id="canli-soru-durum" class="soluk"></span>
+          <button class="btn ikincil buyuk" id="sure-bitir">Süreyi bitir</button>
+        </div>
+      </div>
+
+      <div id="canli-sonuc" hidden>
+        <div class="kutu">
+          <span class="rozet" id="canli-sonuc-no" style="font-size:20px">Soru 1 sonucu</span>
+          <div class="soru-metni" id="canli-sonuc-metni"></div>
+          <div id="canli-sonuc-icerik"></div>
+          <div class="canli-alt">
+            <span class="soluk" id="canli-sonuc-bilgi"></span>
+            <button class="btn buyuk" id="sonraki">Sonraki soru ▶</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="canli-bitti" hidden>
+        <div class="kutu">
+          <h1 class="ortala" id="canli-bitti-baslik">Ders sonucu</h1>
+          <div id="canli-bitti-icerik"></div>
+          <div class="canli-alt"><span></span><button class="btn ikincil" id="bitti-panel">Panele dön</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="ekran-hata" data-ekran hidden>
+      <div class="kutu">
+        <h1>Bir sorun var</h1>
+        <div class="uyari" id="hata-metni"></div>
+        <button class="btn ikincil" onclick="location.href='admin.html'">Panele dön</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="imza">
+    Mehmet Okur tarafından yapıldı · <a href="mailto:okurm196@gmail.com">okurm196@gmail.com</a>
+  </footer>
+
+  <script src="firebase-config.js"></script>
+  <script type="module" src="js/yonetici.js"></script>
+</body>
+</html>

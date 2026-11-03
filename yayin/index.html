@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sınıf Nabzı</title>
+  <meta name="description" content="Derste anlatılanın sınıfça ne kadar anlaşıldığını ölçen canlı mini quiz.">
+  <meta name="theme-color" content="#0e5a63">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="ikon/ikon-192.png">
+  <link rel="apple-touch-icon" href="ikon/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Sınıf Nabzı">
+  <link rel="stylesheet" href="katex/katex.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="ust-bar">
+    <div class="logo"><span class="nokta"></span>Sınıf Nabzı</div>
+    <div class="sag" id="baglanti-durumu"></div>
+  </header>
+
+  <main class="sayfa">
+    <section id="ekran-yukleniyor" data-ekran>
+      <div class="kutu ortala"><div class="donen"></div><p>Bağlanıyor…</p></div>
+    </section>
+
+    <section id="ekran-kod" data-ekran hidden>
+      <div class="kutu">
+        <h1>Derse katıl</h1>
+        <p class="soluk">Öğretmenin yansıttığı karekodu telefonunun kamerasıyla okut. Okutamıyorsan ekrandaki 6 haneli kodu aşağıya yaz.</p>
+        <form id="kod-form" autocomplete="off">
+          <label for="kod">Katılım kodu</label>
+          <input id="kod" class="kod-girdi" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="••••••">
+          <div id="kod-hata" class="uyari" hidden></div>
+          <button class="btn buyuk tam" style="margin-top:14px" type="submit">Katıl</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="ekran-bekle" data-ekran hidden>
+      <div class="kutu ortala">
+        <div class="nabiz" aria-hidden="true"></div>
+        <h1 id="bekle-baslik">Derse katıldın</h1>
+        <p class="soluk">Öğretmenin soruyu başlatmasını bekle. Bu sayfayı kapatma.</p>
+        <p class="kucuk soluk">İsim istemiyoruz; cevapların anonimdir.</p>
+      </div>
+    </section>
+
+    <section id="ekran-soru" data-ekran hidden>
+      <div class="soru-ust">
+        <span class="rozet" id="soru-no">Soru 1</span>
+        <span class="sayac" id="sayac" aria-live="polite">30</span>
+      </div>
+      <div class="sure-cubuk" id="sure-cubuk"><span></span></div>
+      <div class="soru-metni" id="soru-metni"></div>
+      <div class="secenekler" id="secenekler"></div>
+      <div class="gonder-alani">
+        <button class="btn buyuk tam" id="gonder" disabled>Cevabı gönder</button>
+        <div id="soru-durum" class="durum-mesaji" hidden></div>
+      </div>
+    </section>
+
+    <section id="ekran-sonuc" data-ekran hidden>
+      <div class="kutu">
+        <span class="rozet" id="sonuc-no">Soru 1 sonucu</span>
+        <div class="soru-metni" id="sonuc-metni" style="margin-top:10px"></div>
+        <div id="sonuc-icerik"></div>
+        <p class="soluk ortala kucuk" style="margin-top:14px">Sonraki soru için bekle…</p>
+      </div>
+    </section>
+
+    <section id="ekran-bitti" data-ekran hidden>
+      <div class="kutu">
+        <h1 class="ortala">Ders tamamlandı</h1>
+        <div id="bitti-icerik"></div>
+        <p class="soluk ortala kucuk" style="margin-top:14px">Katıldığın için teşekkürler.</p>
+      </div>
+    </section>
+
+    <section id="ekran-hata" data-ekran hidden>
+      <div class="kutu">
+        <h1>Bir sorun var</h1>
+        <div class="uyari" id="hata-metni"></div>
+        <button class="btn ikincil" onclick="location.reload()">Yeniden dene</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="imza">
+    Mehmet Okur tarafından yapıldı · <a href="mailto:okurm196@gmail.com">okurm196@gmail.com</a>
+  </footer>
+
+  <script src="firebase-config.js"></script>
+  <script type="module" src="js/ogrenci.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+    }
+  </script>
+</body>
+</html>
