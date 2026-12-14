@@ -4,7 +4,8 @@ Derste anlatılan konunun **sınıf genelinde yüzde kaç anlaşıldığını** 
 
 Öğretmen projektöre bir karekod yansıtır, öğrenciler telefonlarıyla okutup katılır. Soru başlayınca herkesin telefonunda soru ve A/B/C/D şıkları çıkar, geri sayım başlar. Herkes cevap verince ya da süre dolunca sonuç gelir: **%X doğru, %Y yanlış, %Z boş**. Ders sonunda genel anlaşılma yüzdesi ve her sorunun ayrı yüzdesi gösterilir.
 
-**Canlı örnek:** [sinif-nabzi.netlify.app](https://sinif-nabzi.netlify.app)
+**Canlı örnek:** [sinif-nabzi.netlify.app](https://sinif-nabzi.netlify.app)  
+**Proje sitesi:** [mehmet375.github.io/sinif-nabzi](https://mehmet375.github.io/sinif-nabzi/)
 
 **Proje web sitesi:** [docs/index.html](docs/index.html) (GitHub Pages ile yayınlanır)
 
