@@ -220,6 +220,7 @@ body > main.sayfa { width: 100%; flex: 1 0 auto; }
   padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
 }
 .imza a { color: var(--ana); text-decoration: none; font-weight: 600; word-break: break-all; }
+.imza-bilgi { color: var(--ana); font-weight: 600; white-space: nowrap; }
 .imza a:hover { text-decoration: underline; }
 /* Soru sırasında dikkat dağıtmasın */
 body.soru-acik .imza { display: none; }
