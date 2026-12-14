@@ -6,6 +6,19 @@ Derste anlatılan konunun **sınıf genelinde yüzde kaç anlaşıldığını** 
 
 **Canlı örnek:** [sinif-nabzi.netlify.app](https://sinif-nabzi.netlify.app)
 
+**Proje web sitesi:** [docs/index.html](docs/index.html) (GitHub Pages ile yayınlanır)
+
+> Bu depo, Kahramanmaraş Sütçü İmam Üniversitesi BİL401 Bitirme Çalışması I kapsamında geliştirilmektedir. İş paketleri ve yol haritası [Issues](../../issues) sayfasında izlenir.
+
+## Güncel durum (Aralık 2026)
+
+| Sürüm | Tarih | Kapsam | Durum |
+| --- | --- | --- | --- |
+| v1.0 | 21 Ekim 2026 | Karekodla katılım, soru akışı, sonuçlar, güvenlik kuralları, canlı yayın | Tamamlandı |
+| v1.1 | 3 Kasım 2026 | LaTeX, soru bazlı süre, imza satırı | Tamamlandı |
+| Vize | 15 Aralık 2026 | Öneri ve tasarım raporu, aylık raporlar, proje web sitesi | Sürüyor |
+| BİL402 | Şubat–Haziran 2027 | Karar etiketi, yaygın yanılgı, eminlik sorusu; tartış ve tekrar sor; Excel rapor; resimli soru; gerçek ders pilotu | Planlandı |
+
 | Öğrenci: bekleme | Öğrenci: soru | Öğrenci: sonuç |
 | --- | --- | --- |
 | ![Öğrenci bekleme ekranı](docs/ekran-goruntuleri/ogrenci-bekleme.png) | ![Öğrenci soru ekranı](docs/ekran-goruntuleri/ogrenci-soru.png) | ![Öğrenci sonuç ekranı](docs/ekran-goruntuleri/ogrenci-sonuc.png) |
