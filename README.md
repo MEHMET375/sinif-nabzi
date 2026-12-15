@@ -18,7 +18,7 @@ Derste anlatılan konunun **sınıf genelinde yüzde kaç anlaşıldığını** 
 | v1.0 | 21 Ekim 2026 | Karekodla katılım, soru akışı, sonuçlar, güvenlik kuralları, canlı yayın | Tamamlandı |
 | v1.1 | 3 Kasım 2026 | LaTeX, soru bazlı süre, imza satırı | Tamamlandı |
 | Vize | 15 Aralık 2026 | Öneri ve tasarım raporu, aylık raporlar, proje web sitesi | Sürüyor |
-| BİL402 | Şubat–Haziran 2027 | Danışman geri bildirimine göre iyileştirmeler, resimli soru, güvenlik kuralı birim testleri, gerçek ders pilotu | Planlandı |
+| Final | 10 Ocak 2027 | Danışman geri bildirimine göre iyileştirmeler, resimli soru, güvenlik kuralı birim testleri, takma adla katılım, gerçek ders pilotu, sürüm 2.0, final raporu | Planlandı |
 
 | Öğrenci: bekleme | Öğrenci: soru | Öğrenci: sonuç |
 | --- | --- | --- |
