@@ -1,6 +1,6 @@
 {
   "name": "sinif-nabzi",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Sınıf içi canlı quiz: dersin sınıfça ne kadar anlaşıldığını ölçer.",
   "type": "module",
   "private": true,

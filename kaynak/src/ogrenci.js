@@ -5,7 +5,7 @@ import { signInAnonymously, onAuthStateChanged } from 'firebase/auth';
 import { doc, getDoc, setDoc, onSnapshot, serverTimestamp } from 'firebase/firestore';
 import {
   firebaseBaslat, saatiEsitle, sunucuSimdi, saatEsitlendi, HARFLER, esc, mat, goster, $,
-  sonucKartlari, secenekCubuklari, genelHtml, ekranAcikTut, hataMetni,
+  sonucKartlari, secenekCubuklari, genelHtml, ekranAcikTut, hataMetni, resimHtml,
 } from './ortak.js';
 
 let auth; let db;
@@ -67,6 +67,11 @@ function basla() {
   });
 
   $('#kod-form').addEventListener('submit', kodIleKatil);
+  // Resme dokununca tam boyutta göster / küçült
+  document.addEventListener('click', (ev) => {
+    const img = ev.target.closest('.soru-resim img');
+    if (img) img.classList.toggle('tam');
+  });
   $('#gonder').addEventListener('click', gonder);
 }
 
@@ -104,6 +109,31 @@ function katil(sid) {
   }, (e) => hata(`Bağlantı hatası: ${esc(hataMetni(e))}`));
 }
 
+// ---- Soru resmi ----
+// Resim oturum belgesinde değil, sessions/{id}/images/{soruNo} belgesindedir.
+// Her soru için yalnızca bir kez okunur ve sayfa açık kaldıkça bellekte tutulur.
+const resimler = {};
+function resimGetir(i) {
+  if (!resimler[i]) {
+    resimler[i] = getDoc(doc(db, 'sessions', d.sid, 'images', String(i)))
+      .then((snap) => (snap.exists() ? snap.data().data : null))
+      .catch(() => { delete resimler[i]; return null; }); // hata olursa sonra tekrar denenir
+  }
+  return resimler[i];
+}
+function resimYerlestir(sec, i, resimVar) {
+  const kap = $(sec);
+  if (!resimVar) { kap.hidden = true; kap.innerHTML = ''; kap.dataset.i = ''; return; }
+  kap.hidden = false;
+  if (kap.dataset.i === String(i) && kap.querySelector('img')) return;
+  kap.dataset.i = String(i);
+  kap.innerHTML = '<div class="resim-yukleniyor">Resim yükleniyor…</div>';
+  resimGetir(i).then((src) => {
+    if (kap.dataset.i !== String(i)) return;
+    kap.innerHTML = src ? resimHtml(src) : '<div class="resim-yukleniyor">Resim yüklenemedi.</div>';
+  });
+}
+
 // ---- Ekranları çiz ----
 function ciz() {
   const s = d.oturum;
@@ -133,6 +163,7 @@ function soruCiz(s) {
     d.gonderiliyor = false;
     $('#soru-no').textContent = `Soru ${i + 1} / ${s.questionCount}`;
     $('#soru-metni').innerHTML = s.current ? mat(s.current.text) : '';
+    resimYerlestir('#soru-resim', i, !!(s.current && s.current.image));
     const kap = $('#secenekler');
     kap.innerHTML = '';
     (s.current ? s.current.options : []).forEach((metin, k) => {
@@ -271,6 +302,7 @@ function sonucCiz(s) {
   const i = s.currentIndex;
   const r = s.results && s.results[`q${i}`];
   $('#sonuc-no').textContent = `Soru ${i + 1} sonucu`;
+  resimYerlestir('#sonuc-resim', i, r ? !!r.image : !!(s.current && s.current.image));
   if (!r) {
     $('#sonuc-metni').innerHTML = s.current ? mat(s.current.text) : '';
     $('#sonuc-icerik').innerHTML = '<div class="donen"></div><p class="ortala soluk">Sonuçlar hesaplanıyor…</p>';

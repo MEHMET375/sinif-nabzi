@@ -28,8 +28,9 @@ service cloud.firestore {
         && d.durationSec is int && d.durationSec >= 5 && d.durationSec <= 300
         && d.currentIndex is int
         && d.results is map
-        // Öğrenciye giden aktif soru yalnızca metin ve şıklardan oluşabilir.
-        && (d.current == null || d.current.keys().hasOnly(['text', 'options']))
+        // Öğrenciye giden aktif soru yalnızca metin, şıklar ve "resim var mı" bilgisinden oluşabilir.
+        && (d.current == null || (d.current.keys().hasOnly(['text', 'options', 'image'])
+            && (!('image' in d.current) || d.current.image is bool)))
         // Soru açıkken o sorunun sonucu (ve doğru cevabı) yazılamaz.
         && (d.status != 'question' || !(('q' + string(d.currentIndex)) in d.results))
         // Yeni bir soru başlarken başlangıç anı SUNUCU saatinden alınmak zorunda.
@@ -43,10 +44,19 @@ service cloud.firestore {
             || resource.data.currentIndex != d.currentIndex);
     }
 
+    // Soru resmi: tarayıcıda sıkıştırılmış JPEG/WebP, metin (data URL) olarak saklanır.
+    // Ücretsiz planda Cloud Storage olmadığı için resim Firestore'da tutulur; belge sınırı 1 MB.
+    function validImage(s) {
+      return s is string && s.size() <= 350000
+        && s.matches('data:image/(jpeg|webp);base64,[A-Za-z0-9+/]+=*');
+    }
+
     // Soru belgesi. "duration" = o sorunun çözüm süresi (saniye, 5–300); eski sorularda olmayabilir.
+    // "image" = isteğe bağlı soru resmi (yalnızca soru metninde, şıklarda resim yok).
     function validQuestion(d) {
-      return d.keys().hasOnly(['text', 'options', 'correct', 'order', 'duration'])
+      return d.keys().hasOnly(['text', 'options', 'correct', 'order', 'duration', 'image'])
         && (!('duration' in d) || (d.duration is int && d.duration >= 5 && d.duration <= 300))
+        && (!('image' in d) || validImage(d.image))
         && d.text is string && d.text.size() > 0 && d.text.size() <= 2000
         && d.options is list && d.options.size() == 4
         && d.correct is int && d.correct >= 0 && d.correct <= 3
@@ -111,6 +121,17 @@ service cloud.firestore {
       allow list: if isAdmin();
       allow create, update: if isAdmin() && safeSession(request.resource.data);
       allow delete: if isAdmin();
+
+      // Soru resimleri: belge adı soru sırası (0, 1, 2...). Yönetici soruyu başlatırken yazar.
+      // Resim oturum belgesinin içine konmaz; böylece oturum belgesi her değiştiğinde
+      // resim tekrar tekrar telefonlara gönderilmez. Öğrenci resmi bir kez okur.
+      match /images/{idx} {
+        allow get: if signedIn();
+        allow list, delete: if isAdmin();
+        allow create, update: if isAdmin()
+          && request.resource.data.keys().hasOnly(['data'])
+          && validImage(request.resource.data.data);
+      }
 
       // Katılımcılar ("boş bıraktı" sayısı için gerekir)
       match /participants/{uid} {

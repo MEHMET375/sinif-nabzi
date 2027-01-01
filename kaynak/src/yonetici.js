@@ -11,7 +11,7 @@ import QRCode from 'qrcode';
 import {
   firebaseBaslat, saatiEsitle, sunucuSimdi, HARFLER, AG_PAYI_SN, esc, mat, matHataVar, goster, $,
   soruSuresi, sureYazi, SURE_MIN, SURE_MAX,
-  sonucKartlari, secenekCubuklari, genelHtml, ekranAcikTut, hataMetni,
+  sonucKartlari, secenekCubuklari, genelHtml, ekranAcikTut, hataMetni, resimHtml,
 } from './ortak.js';
 
 let auth; let db; let kullanici = null;
@@ -133,11 +133,12 @@ async function oturumSil(id) {
   if (!confirm('Bu oturum ve sonuçları kalıcı olarak silinsin mi?')) return;
   try {
     const s = await getDoc(doc(db, 'sessions', id));
-    const [cev, kat] = await Promise.all([
+    const [cev, kat, res] = await Promise.all([
       getDocs(collection(db, 'sessions', id, 'answers')),
       getDocs(collection(db, 'sessions', id, 'participants')),
+      getDocs(collection(db, 'sessions', id, 'images')),
     ]);
-    const hepsi = [...cev.docs.map((d) => d.ref), ...kat.docs.map((d) => d.ref)];
+    const hepsi = [...cev.docs, ...kat.docs, ...res.docs].map((d) => d.ref);
     for (let i = 0; i < hepsi.length; i += 400) {
       const b = writeBatch(db);
       hepsi.slice(i, i + 400).forEach((r) => b.delete(r));
@@ -182,7 +183,70 @@ async function duzenleAc(id) {
   $('#toplu-ekle').onclick = topluEkle;
 }
 
-const bosSoru = () => ({ id: null, text: '', options: ['', '', '', ''], correct: -1, duration: null });
+const bosSoru = () => ({ id: null, text: '', options: ['', '', '', ''], correct: -1, duration: null, image: null });
+
+// ---- Soru resmi ----
+// Ücretsiz planda Cloud Storage yok; resim tarayıcıda küçültülüp sıkıştırılır ve
+// soru belgesinin içinde metin (data URL) olarak saklanır. Sınır kurallarla aynı olmalı
+// (firestore.rules: validImage, en fazla 350.000 karakter); altında kalıyoruz.
+const RESIM_MAX_KENAR = 1280;
+const RESIM_MAX_UZUNLUK = 200000; // yaklaşık 150 KB: projektörde ve telefonda net, kotayı az harcar
+
+function webpDestekli() {
+  const t = document.createElement('canvas'); t.width = 1; t.height = 1;
+  return t.toDataURL('image/webp').startsWith('data:image/webp');
+}
+
+async function resimSikistir(dosya) {
+  if (!dosya || !/^image\//.test(dosya.type)) throw new Error('Bu dosya bir resim değil.');
+  const adres = URL.createObjectURL(dosya);
+  try {
+    const img = new Image();
+    img.src = adres;
+    await img.decode();
+    const w = img.naturalWidth; const h = img.naturalHeight;
+    if (!w || !h) throw new Error('Resim okunamadı.');
+    const tur = webpDestekli() ? 'image/webp' : 'image/jpeg';
+    let olcek = Math.min(1, RESIM_MAX_KENAR / Math.max(w, h));
+    const tuval = document.createElement('canvas');
+    for (let deneme = 0; deneme < 8; deneme++) {
+      tuval.width = Math.max(1, Math.round(w * olcek));
+      tuval.height = Math.max(1, Math.round(h * olcek));
+      const ctx = tuval.getContext('2d');
+      ctx.fillStyle = '#fff'; // saydam PNG'ler siyah görünmesin
+      ctx.fillRect(0, 0, tuval.width, tuval.height);
+      ctx.drawImage(img, 0, 0, tuval.width, tuval.height);
+      for (const kalite of [0.82, 0.72, 0.62]) {
+        const sonuc = tuval.toDataURL(tur, kalite);
+        if (sonuc.length <= RESIM_MAX_UZUNLUK) return sonuc;
+      }
+      olcek *= 0.8; // hâlâ büyükse resmi biraz daha küçült
+    }
+    throw new Error('Resim yeterince küçültülemedi.');
+  } finally { URL.revokeObjectURL(adres); }
+}
+
+async function resimEkle(i, dosya) {
+  formdanOku();
+  const kart = document.querySelector(`.soru-kart[data-i="${i}"]`);
+  const durum = kart && kart.querySelector('.resim-durum');
+  if (durum) { durum.textContent = 'Resim hazırlanıyor…'; durum.className = 'resim-durum soluk kucuk'; }
+  try {
+    duz.sorular[i].image = await resimSikistir(dosya);
+    kartlariCiz();
+  } catch (e) {
+    if (durum) { durum.textContent = `Resim eklenemedi: ${e.message || e}`; durum.className = 'resim-durum uyari kucuk'; }
+  }
+}
+
+function resimSatiri(s, i) {
+  return `<div class="resim-satir">
+        ${s.image ? `<img class="resim-kucuk" src="${esc(s.image)}" alt="${i + 1}. sorunun resmi">` : ''}
+        <label class="btn ikincil">${s.image ? 'Resmi değiştir' : 'Resim ekle'}<input type="file" accept="image/*" data-resim="${i}" hidden></label>
+        ${s.image ? `<button class="btn tehlike" data-resim-sil="${i}">Resmi kaldır</button>` : ''}
+        <span class="resim-durum soluk kucuk">${s.image ? `${Math.round((s.image.length * 0.75) / 1024)} KB` : 'ya da soru metnine tıklayıp Ctrl+V ile yapıştırın'}</span>
+      </div>`;
+}
 
 // Kartın altındaki önizleme: öğrencinin telefonunda nasıl görüneceği (formüller dahil).
 function onizlemeHtml(s) {
@@ -203,6 +267,7 @@ function kartlariCiz() {
           <button class="btn tehlike" data-kaldir="${i}">Sil</button>
         </div></div>
       <textarea class="s-metin" rows="2" maxlength="2000" placeholder="Soru metni (matematik için $...$)">${esc(s.text)}</textarea>
+      ${resimSatiri(s, i)}
       ${[0, 1, 2, 3].map((k) => `
         <div class="sec-satir">
           <span class="harf h${k}">${HARFLER[k]}</span>
@@ -234,7 +299,20 @@ function kartlariCiz() {
     }
     if (b.dataset.yukari !== undefined) { const i = +b.dataset.yukari; [S[i - 1], S[i]] = [S[i], S[i - 1]]; }
     if (b.dataset.asagi !== undefined) { const i = +b.dataset.asagi; [S[i + 1], S[i]] = [S[i], S[i + 1]]; }
+    if (b.dataset.resimSil !== undefined) S[+b.dataset.resimSil].image = null;
     kartlariCiz();
+  };
+  $('#soru-kartlari').onchange = (ev) => {
+    const inp = ev.target.closest('input[data-resim]');
+    if (inp && inp.files && inp.files[0]) resimEkle(+inp.dataset.resim, inp.files[0]);
+  };
+  // Panodan resim yapıştırma (Ctrl+V). Panoda resim yoksa normal metin yapıştırma çalışır.
+  $('#soru-kartlari').onpaste = (ev) => {
+    const kart = ev.target.closest('.soru-kart');
+    const oge = [...((ev.clipboardData && ev.clipboardData.items) || [])].find((it) => it.type.startsWith('image/'));
+    if (!kart || !oge) return;
+    ev.preventDefault();
+    resimEkle(+kart.dataset.i, oge.getAsFile());
   };
 }
 
@@ -311,15 +389,23 @@ async function kaydet() {
   const baslik = $('#quiz-baslik').value.trim() || 'Adsız soru seti';
   if (sorunlar.length) { kutu.innerHTML = sorunlar.map(esc).join('<br>'); kutu.hidden = false; kutu.scrollIntoView({ block: 'center' }); return; }
   try {
-    const b = writeBatch(db);
+    // Resimli sorular büyük olabilir; tek yazma isteği sınırını aşmamak için parça parça kaydedilir.
+    const paketler = [writeBatch(db)]; let boyut = 0; let adet = 0;
+    const paket = (ek) => {
+      if (adet && (boyut + ek > 4000000 || adet >= 400)) { paketler.push(writeBatch(db)); boyut = 0; adet = 0; }
+      boyut += ek; adet++;
+      return paketler[paketler.length - 1];
+    };
     sorular.forEach((s, i) => {
       const ref = s.id ? doc(db, 'quizzes', duz.id, 'questions', s.id) : doc(collection(db, 'quizzes', duz.id, 'questions'));
       s.id = ref.id;
-      b.set(ref, { text: s.text, options: s.options.slice(0, 4), correct: s.correct, order: i, duration: soruSuresi(s) });
+      const veri = { text: s.text, options: s.options.slice(0, 4), correct: s.correct, order: i, duration: soruSuresi(s) };
+      if (s.image) veri.image = s.image;
+      paket(5000 + (s.image ? s.image.length : 0)).set(ref, veri);
     });
-    duz.silinecek.forEach((id) => b.delete(doc(db, 'quizzes', duz.id, 'questions', id)));
-    b.update(doc(db, 'quizzes', duz.id), { title: baslik, questionCount: sorular.length, updatedAt: serverTimestamp() });
-    await b.commit();
+    duz.silinecek.forEach((id) => paket(200).delete(doc(db, 'quizzes', duz.id, 'questions', id)));
+    paket(500).update(doc(db, 'quizzes', duz.id), { title: baslik, questionCount: sorular.length, updatedAt: serverTimestamp() });
+    for (const p of paketler) await p.commit();
     duz.silinecek = []; duz.sorular = sorular.length ? sorular : [bosSoru()];
     kartlariCiz();
     kutu.className = 'bilgi'; kutu.textContent = `Kaydedildi (${sorular.length} soru).`; kutu.hidden = false;
@@ -440,6 +526,15 @@ function sayilariYaz() {
   }
 }
 
+// Projektörde resim: aynı resim her güncellemede yeniden çizilmesin (titreme olmasın).
+function resimKoy(sec, src) {
+  const k = $(sec);
+  k.hidden = !src;
+  if (k._src === src) return;
+  k._src = src;
+  k.innerHTML = src ? resimHtml(src) : '';
+}
+
 function bolumGoster(id) {
   ['canli-bekle', 'canli-soru', 'canli-sonuc', 'canli-bitti'].forEach((b) => { $(`#${b}`).hidden = b !== id; });
   goster('ekran-canli');
@@ -480,6 +575,7 @@ function soruCiz(s) {
   cevaplariDinle(i);
   $('#canli-soru-no').textContent = `Soru ${i + 1} / ${s.questionCount}`;
   $('#canli-soru-metni').innerHTML = s.current ? mat(s.current.text) : '';
+  resimKoy('#canli-soru-resim', c.sorular[i] && c.sorular[i].image);
   $('#canli-secenekler').innerHTML = (s.current ? s.current.options : []).map((o, k) => (String(o).trim()
     ? `<div class="secenek"><span class="harf h${k}">${HARFLER[k]}</span><span class="secenek-metin">${mat(o)}</span></div>` : '')).join('');
   $('#canli-soru-durum').textContent = '';
@@ -508,12 +604,16 @@ async function soruBaslat(i) {
   if (!q) { alert('Bu soru bulunamadı (soru setinden silinmiş olabilir). Sonraki soruya geçin.'); return; }
   document.querySelectorAll('#sonraki, #ilk-soru').forEach((b) => { b.disabled = true; });
   try {
+    // Resim varsa önce ayrı belgeye yazılır; öğrenciler soruyu görünce bir kez okur.
+    if (q.image) await setDoc(doc(db, 'sessions', c.sid, 'images', String(i)), { data: q.image });
+    const aktif = { text: q.text, options: q.options }; // DOĞRU CEVAP BURAYA YAZILMAZ
+    if (q.image) aktif.image = true;
     await updateDoc(c.ref, {
       status: 'question',
       currentIndex: i,
       questionStartedAt: serverTimestamp(),
       durationSec: soruSuresi(q), // bu sorunun süresi (kurallar geç cevabı buna göre reddeder)
-      current: { text: q.text, options: q.options }, // DOĞRU CEVAP BURAYA YAZILMAZ
+      current: aktif,
     });
   } catch (e) { alert(`Soru başlatılamadı: ${hataMetni(e)}`); } finally {
     document.querySelectorAll('#sonraki, #ilk-soru').forEach((b) => { b.disabled = false; });
@@ -552,7 +652,7 @@ async function sonucuHesapla(i) {
     const dogru = counts[q.correct];
     await updateDoc(c.ref, {
       [`results.q${i}`]: {
-        text: q.text, options: q.options, correct: q.correct, counts,
+        text: q.text, options: q.options, correct: q.correct, counts, image: !!q.image,
         correctCount: dogru, wrongCount: cevaplayan - dogru, blankCount: toplam - cevaplayan, total: toplam,
       },
     });
@@ -564,6 +664,7 @@ function sonucCiz(s) {
   const r = s.results && s.results[`q${i}`];
   $('#canli-sonuc-no').textContent = `Soru ${i + 1} / ${s.questionCount} · sonuç`;
   const son = i + 1 >= s.questionCount;
+  resimKoy('#canli-sonuc-resim', c.sorular[i] && c.sorular[i].image);
   const btn = $('#sonraki');
   btn.textContent = son ? 'Genel sonucu göster ▶' : `${i + 2}. soruya geç ▶`;
   btn.onclick = son ? bitir : () => soruBaslat(i + 1);

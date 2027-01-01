@@ -17,6 +17,7 @@ Derste anlatılan konunun **sınıf genelinde yüzde kaç anlaşıldığını** 
 | --- | --- | --- | --- |
 | v1.0 | 21 Ekim 2026 | Karekodla katılım, soru akışı, sonuçlar, güvenlik kuralları, canlı yayın | Tamamlandı |
 | v1.1 | 3 Kasım 2026 | LaTeX, soru bazlı süre, imza satırı | Tamamlandı |
+| v1.2 | Ocak 2027 | Resimli soru (yapıştırma veya dosya seçme, otomatik sıkıştırma) | Tamamlandı |
 | Vize | 15 Aralık 2026 | Öneri ve tasarım raporu, aylık raporlar, proje web sitesi | Tamamlandı |
 | Final | 10 Ocak 2027 | Danışman geri bildirimine göre iyileştirmeler, resimli soru, güvenlik kuralı birim testleri, takma adla katılım, gerçek ders pilotu, sürüm 2.0, final raporu | Planlandı |
 
@@ -40,6 +41,7 @@ Derste anlatılan konunun **sınıf genelinde yüzde kaç anlaşıldığını** 
 - **İsim istemez:** Öğrenciler anonim katılır; cevaplar kişiye bağlanmaz.
 - **Karekod ya da 6 haneli kod** ile katılım.
 - **Matematik (LaTeX):** Soru ve şıklarda `$...$` (satır içi) ve `$$...$$` (ayrı satır) formülleri. Yazarken önizleme gösterilir; hatalı formül sayfayı bozmaz, düz metin olarak görünür. Formül kütüphanesi (KaTeX) siteye gömülüdür.
+- **Resimli soru:** Soru metnine bir resim eklenebilir (dosya seçerek ya da Ctrl+V ile yapıştırarak). Resim tarayıcıda yaklaşık 150 KB'a küçültülür ve Firestore'da saklanır (ücretsiz planda Cloud Storage gerekmez). Projektörde ve telefonlarda soru ve sonuç ekranında görünür; öğrenci resmi her soru için yalnızca bir kez indirir.
 - **Her soruya ayrı süre** (5–300 saniye, varsayılan 30).
 - **Herkes cevaplayınca soru kendiliğinden kapanır**, süre beklenmez.
 - **Toplu soru ekleme:** Soruları düz metin olarak yapıştırma.

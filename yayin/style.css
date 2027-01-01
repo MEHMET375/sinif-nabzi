@@ -248,3 +248,16 @@ body.soru-acik .imza { display: none; }
 code { background: var(--bos-acik); padding: 1px 5px; border-radius: 5px; font-size: .92em; }
 /* Şıklardaki formüller biraz daha büyük ve okunaklı */
 .secenek .katex, .cubuk-ust .metin .katex { font-size: 1.22em; }
+
+/* ---- Soru resmi (v1.2) ---- */
+.soru-resim { margin: 10px 0 14px; text-align: center; }
+.soru-resim img { max-width: 100%; max-height: 38vh; border-radius: 10px; background: #fff; border: 1px solid var(--cizgi); cursor: zoom-in; }
+.soru-resim img.tam { max-height: none; cursor: zoom-out; }
+.soru-resim.buyuk-resim img { max-height: 36vh; cursor: default; }
+/* Sonuç ekranlarında resim küçük: yüzdeler ekrana sığsın */
+#sonuc-resim img { max-height: 24vh; }
+#canli-sonuc-resim img { max-height: 28vh; }
+.resim-yukleniyor { padding: 18px; color: var(--soluk); font-size: 15px; }
+.resim-satir { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
+.resim-satir .resim-kucuk { max-height: 120px; max-width: 220px; border-radius: 8px; border: 1px solid var(--cizgi); background: #fff; }
+.resim-satir label.btn { cursor: pointer; }

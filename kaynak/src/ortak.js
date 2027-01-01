@@ -206,6 +206,11 @@ export function genelHtml(results, soruSayisi) {
     }).join('')}</ol>`;
 }
 
+// Soru resmi (data URL). Kaynağı kurallarla sınırlı (yalnızca JPEG/WebP data URL) olsa da kaçışlanır.
+export function resimHtml(src) {
+  return `<img src="${esc(src)}" alt="Soru resmi" loading="eager" decoding="async">`;
+}
+
 export function hataMetni(e) {
   const kod = (e && e.code) || '';
   if (kod.includes('permission-denied')) return 'İzin verilmedi.';
