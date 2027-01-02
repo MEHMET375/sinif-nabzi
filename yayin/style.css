@@ -269,8 +269,3 @@ code { background: var(--bos-acik); padding: 1px 5px; border-radius: 5px; font-s
 .takma-satir input { flex: 1; min-width: 0; }
 #takma-durum.tamam { color: var(--dogru, #1e7a3c); }
 #takma-durum.uyari { color: var(--yanlis, #b3261e); }
-.takma-liste { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; max-height: 30vh; overflow: auto; }
-.takma-cip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--ana-acik); color: var(--ana-koyu); font-weight: 700; font-size: clamp(14px, 1.3vw, 20px); }
-.takma-cip button { border: none; background: transparent; color: inherit; opacity: .45; cursor: pointer; font-size: 1em; line-height: 1; padding: 0 2px; }
-.takma-cip button:hover { opacity: 1; }
-.takma-misafir { align-self: center; color: var(--soluk); font-size: clamp(14px, 1.2vw, 18px); }

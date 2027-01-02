@@ -491,7 +491,6 @@ async function canliAc(sid) {
 
   c.dinleyiciler.push(onSnapshot(collection(db, 'sessions', sid, 'participants'), (snap) => {
     c.katilimci = snap.size; sayilariYaz();
-    takmaListesiCiz(snap.docs.map((x) => ({ id: x.id, ...x.data({ serverTimestamps: 'estimate' }) })));
   }));
   c.dinleyiciler.push(onSnapshot(c.ref, (snap) => {
     if (!snap.exists()) { hata('Oturum silinmiş.'); return; }
@@ -500,13 +499,6 @@ async function canliAc(sid) {
   }, (e) => hata(`Bağlantı hatası: ${esc(hataMetni(e))}`)));
 
   $('#ilk-soru').onclick = () => soruBaslat(0);
-  // Uygunsuz takma adı projektörden gizleme (öğrenci bu bayrağı kaldıramaz)
-  $('#takma-liste').onclick = async (ev) => {
-    const b = ev.target.closest('button[data-gizle]');
-    if (!b || !c.sid) return;
-    b.disabled = true;
-    try { await updateDoc(doc(db, 'sessions', c.sid, 'participants', b.dataset.gizle), { hidden: true }); } catch (e) { b.disabled = false; alert(`Gizlenemedi: ${hataMetni(e)}`); }
-  };
   $('#sure-bitir').onclick = () => soruyuKapat();
   $('#bitti-panel').onclick = () => { canliKapat(); panelAc(); };
   $('#ust-sag').querySelector('#tam-ekran') || $('#ust-sag').insertAdjacentHTML('afterbegin', '<button class="btn hayalet" id="tam-ekran">Tam ekran</button>');
@@ -522,16 +514,6 @@ function cevaplariDinle(i) {
   c.cevapDinleyici = onSnapshot(query(collection(db, 'sessions', c.sid, 'answers'), where('qIndex', '==', i)), (snap) => {
     c.cevapSayisi = snap.size; sayilariYaz();
   });
-}
-
-// Projektörde bekleme ekranı: takma adlar (gizlenmemiş olanlar), katılış sırasına göre.
-// Takma adlar yalnızca burada görünür; cevaplarla hiçbir yerde birleştirilmez.
-function takmaListesiCiz(katilimcilar) {
-  const zaman = (k) => (k.joinedAt && k.joinedAt.toMillis ? k.joinedAt.toMillis() : 0);
-  const adli = katilimcilar.filter((k) => k.nick && !k.hidden).sort((a, b) => zaman(a) - zaman(b));
-  const misafir = katilimcilar.length - adli.length;
-  $('#takma-liste').innerHTML = adli.map((k) => `<span class="takma-cip">${esc(k.nick)}<button type="button" data-gizle="${esc(k.id)}" title="Bu adı gizle" aria-label="${esc(k.nick)} adını gizle">×</button></span>`).join('')
-    + (misafir > 0 && adli.length ? `<span class="takma-misafir">+ ${misafir} misafir</span>` : '');
 }
 
 function sayilariYaz() {

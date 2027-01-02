@@ -2,7 +2,7 @@
 // Öğrenci yalnızca tek bir belgeyi dinler: sessions/{oturumId}. Başka öğrencilerin
 // cevaplarını hiç okumaz. Sonuç yüzdeleri bu belgeye yönetici tarafından hazır yazılır.
 import { signInAnonymously, onAuthStateChanged } from 'firebase/auth';
-import { doc, getDoc, setDoc, onSnapshot, serverTimestamp, deleteField } from 'firebase/firestore';
+import { doc, getDoc, setDoc, onSnapshot, serverTimestamp } from 'firebase/firestore';
 import {
   firebaseBaslat, saatiEsitle, sunucuSimdi, saatEsitlendi, HARFLER, esc, mat, goster, $,
   sonucKartlari, secenekCubuklari, genelHtml, ekranAcikTut, hataMetni, resimHtml, takmaAdDenetle,
@@ -21,7 +21,7 @@ const d = {
   gonderiliyor: false,
   cevaplar: {},         // { soruIndex: secim }
   sayacId: null,
-  takmaAd: '',          // isteğe bağlı takma ad (bu cihazda hatırlanır)
+  takmaAd: '',          // isteğe bağlı takma ad (yalnızca bu cihazda, yalnızca öğrenciye görünür)
 };
 
 // Takma ad bu cihazda hatırlanır; bir sonraki derste kutuda hazır gelir.
@@ -74,7 +74,7 @@ function basla() {
 
   $('#kod-form').addEventListener('submit', kodIleKatil);
   $('#takma-form').addEventListener('submit', takmaAdKaydet);
-  // Daha önce yazılmış takma ad geçerliyse kutuda hazır gelir ve katılırken kaydedilir.
+  // Daha önce yazılmış takma ad geçerliyse kutuda hazır gelir.
   const eski = takmaAdDenetle(takmaAdOku());
   d.takmaAd = eski.ok ? eski.ad : '';
   $('#takma-ad').value = d.takmaAd;
@@ -105,9 +105,8 @@ async function kodIleKatil(ev) {
 }
 
 async function katilimYaz() {
-  // merge: öğretmenin gizleme bayrağı (hidden) korunur; takma ad silinirse alan kaldırılır.
-  await setDoc(doc(db, 'sessions', d.sid, 'participants', d.uid),
-    { joinedAt: serverTimestamp(), nick: d.takmaAd || deleteField() }, { merge: true });
+  // Takma ad sunucuya gönderilmez; yalnızca bu cihazda kalır ve yalnızca öğrencinin kendisi görür.
+  await setDoc(doc(db, 'sessions', d.sid, 'participants', d.uid), { joinedAt: serverTimestamp() });
   d.katildi = true;
 }
 
@@ -115,20 +114,14 @@ function takmaDurum(metin, tur = '') {
   const p = $('#takma-durum'); p.textContent = metin; p.className = `kucuk ${tur}`;
 }
 
-async function takmaAdKaydet(ev) {
+function takmaAdKaydet(ev) {
   ev.preventDefault();
   const sonuc = takmaAdDenetle($('#takma-ad').value);
   if (!sonuc.ok) { takmaDurum(sonuc.mesaj, 'uyari'); return; }
   d.takmaAd = sonuc.ad;
   $('#takma-ad').value = sonuc.ad;
   takmaAdSakla(sonuc.ad);
-  if (!d.sid) return;
-  try {
-    await katilimYaz();
-    takmaDurum(sonuc.ad ? `Hoş geldin, ${sonuc.ad}!` : 'Takma adsız katılıyorsun.', 'tamam');
-  } catch (e) {
-    takmaDurum(`Kaydedilemedi: ${hataMetni(e)}`, 'uyari');
-  }
+  takmaDurum(sonuc.ad ? `Hoş geldin, ${sonuc.ad}!` : 'Takma adsız katılıyorsun.', 'tamam');
 }
 
 function katil(sid) {
