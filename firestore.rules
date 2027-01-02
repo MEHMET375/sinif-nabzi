@@ -44,6 +44,13 @@ service cloud.firestore {
             || resource.data.currentIndex != d.currentIndex);
     }
 
+    // Takma ad: isteğe bağlı; 1–16 karakter, yalnızca harf (Türkçe dahil), rakam ve boşluk.
+    // Küfür filtresi istemcide; buradaki kural link, sembol ve uzun metni sunucuda engeller.
+    function validNick(d) {
+      return !('nick' in d) || (d.nick is string && d.nick.size() >= 1 && d.nick.size() <= 16
+        && d.nick.matches('[A-Za-z0-9ÇĞİÖŞÜçğıöşüÂâÎîÛû ]+'));
+    }
+
     // Soru resmi: tarayıcıda sıkıştırılmış JPEG/WebP, metin (data URL) olarak saklanır.
     // Ücretsiz planda Cloud Storage olmadığı için resim Firestore'da tutulur; belge sınırı 1 MB.
     function validImage(s) {
@@ -134,11 +141,23 @@ service cloud.firestore {
       }
 
       // Katılımcılar ("boş bıraktı" sayısı için gerekir)
+      // "nick" = isteğe bağlı takma ad (yalnızca bekleme ekranında görünür, cevaplarla birleşmez).
+      // "hidden" = hocanın gizlediği ad; öğrenci bu bayrağı kaldıramaz.
       match /participants/{uid} {
-        allow create, update: if signedIn() && request.auth.uid == uid
-          && request.resource.data.keys().hasOnly(['joinedAt'])
+        allow create: if signedIn() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['joinedAt', 'nick'])
           && request.resource.data.joinedAt == request.time
+          && validNick(request.resource.data)
           && sessionData(sid).status != 'finished';
+        allow update: if (signedIn() && request.auth.uid == uid
+            && request.resource.data.keys().hasOnly(['joinedAt', 'nick', 'hidden'])
+            && request.resource.data.joinedAt == request.time
+            && validNick(request.resource.data)
+            && request.resource.data.get('hidden', false) == resource.data.get('hidden', false)
+            && sessionData(sid).status != 'finished')
+          || (isAdmin()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hidden'])
+            && request.resource.data.hidden is bool);
         allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
         allow list, delete: if isAdmin();
       }

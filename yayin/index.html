@@ -44,7 +44,15 @@
         <div class="nabiz" aria-hidden="true"></div>
         <h1 id="bekle-baslik">Derse katıldın</h1>
         <p class="soluk">Öğretmenin soruyu başlatmasını bekle. Bu sayfayı kapatma.</p>
-        <p class="kucuk soluk">İsim istemiyoruz; cevapların anonimdir.</p>
+        <form id="takma-form" class="takma-form" autocomplete="off">
+          <label for="takma-ad">Takma adın <span class="soluk">(isteğe bağlı)</span></label>
+          <div class="takma-satir">
+            <input id="takma-ad" type="text" maxlength="16" placeholder="örn. Mavi Baykuş" enterkeyhint="done">
+            <button class="btn" type="submit">Kaydet</button>
+          </div>
+          <p class="kucuk" id="takma-durum" aria-live="polite"></p>
+        </form>
+        <p class="kucuk soluk">Gerçek adını yazma. Takma adın yalnızca bekleme ekranında görünür; cevapların anonim kalır.</p>
       </div>
     </section>
 

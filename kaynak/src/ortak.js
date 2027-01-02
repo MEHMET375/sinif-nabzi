@@ -206,6 +206,60 @@ export function genelHtml(results, soruSayisi) {
     }).join('')}</ol>`;
 }
 
+// ---- Takma ad ----
+// Kural (firestore.rules: validNick) ile aynı: 1–16 karakter, harf/rakam/boşluk.
+export const TAKMA_AD_MAX = 16;
+const TAKMA_AD_DESEN = /^[A-Za-z0-9ÇĞİÖŞÜçğıöşüÂâÎîÛû ]+$/;
+
+// Küfür/argo filtresi. Kelimeler sadeleştirilmiş biçimde karşılaştırılır:
+// küçük harf, ç→c ğ→g ö→o ş→s ü→u, 1→i 0→o 3→e 4→a 5→s 7→t, tekrar eden harf teke iner.
+// "ı" bilerek "i"ye çevrilmez: böylece "Işık", "Işıktır" gibi masum adlar takılmaz.
+// Bilerek kısa tutuldu; kaçan olursa öğretmen projektörden adı gizler.
+// Yasaklı kelimeler kodda açık yazılmaz; yalnızca sadeleştirilmiş hallerinin özetleri (hash) tutulur.
+// Liste Türkçe ve İngilizce küfür, argo ve hakaret köklerinden oluşur (depoda değil).
+// Özetler "kaynak/araclar/kelime-ozeti.mjs" ile üretilir.
+// İÇİNDE geçerse engellenen kökler (masum kelimelerde geçmeyecek kadar özgül olanlar):
+const YASAK_ICINDE_OZET = new Set([4738196, 109476589, 393538729, 479905200, 507196360, 781863633, 843753989, 940776958, 983195061, 987380743, 1032118122, 1418208120, 1425898032, 1896065219, 1963544767, 2090526271, 2233071915, 2243340996, 2339374633, 2370285139, 2444789715, 2523928442, 2716911755, 2824268595, 3125845923, 3237660652, 3301494741, 3510611045, 3576824681, 3592776092, 3717398075, 3866578250, 4038494152, 4115635925]);
+const YASAK_ICINDE_UZUNLUK = [4, 5, 6, 7, 8];
+// Yalnızca TAM KELİME olarak engellenenler (başka kelimelerin içinde masum olabilecek kısa kökler):
+const YASAK_KELIME_OZET = new Set([472356998, 641486548, 841464616, 978454399, 1076162899, 1478211629, 1545936231, 1579491469, 1580079849, 1681978691, 1698156692, 1848919111, 1869119419, 2143720911, 2281957048, 2382622762, 3677364846, 3739672974]);
+
+// Kısa, geri çevrilemeyen özet (FNV-1a, 32 bit).
+export function metinOzeti(metin) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < metin.length; i++) { h ^= metin.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return h >>> 0;
+}
+
+export function metinSadelestir(metin) {
+  return metin
+    .replace(/[İI]/g, 'i').toLowerCase() // büyük I/İ -> i; küçük "ı" olduğu gibi kalır
+    .replace(/ç/g, 'c').replace(/ğ/g, 'g').replace(/ö/g, 'o').replace(/ş/g, 's')
+    .replace(/[üû]/g, 'u').replace(/â/g, 'a').replace(/î/g, 'i')
+    .replace(/0/g, 'o').replace(/1/g, 'i').replace(/3/g, 'e').replace(/4/g, 'a')
+    .replace(/5/g, 's').replace(/7/g, 't').replace(/8/g, 'b').replace(/9/g, 'g')
+    .replace(/w/g, 'v').replace(/x/g, 'ks')
+    .replace(/(.)\1+/g, '$1'); // "maviii" -> "mavi"
+}
+
+// Döner: { ok: true, ad } ya da { ok: false, mesaj }
+export function takmaAdDenetle(girdi) {
+  const ad = String(girdi || '').replace(/\s+/g, ' ').trim();
+  if (!ad) return { ok: true, ad: '' }; // boş = takma adsız katılım
+  if (ad.length > TAKMA_AD_MAX) return { ok: false, mesaj: `Takma ad en fazla ${TAKMA_AD_MAX} karakter olabilir.` };
+  if (!TAKMA_AD_DESEN.test(ad)) return { ok: false, mesaj: 'Yalnızca harf, rakam ve boşluk kullanabilirsin.' };
+  const kelimeler = ad.split(' ').map(metinSadelestir);
+  const bitisik = metinSadelestir(ad.replace(/ /g, '')); // "s i k t i r" gibi aralıklı yazım
+  const kelimeYasak = (k) => YASAK_KELIME_OZET.has(metinOzeti(k));
+  const icindeYasak = YASAK_ICINDE_UZUNLUK.some((L) => {
+    for (let i = 0; i + L <= bitisik.length; i++) if (YASAK_ICINDE_OZET.has(metinOzeti(bitisik.slice(i, i + L)))) return true;
+    return false;
+  });
+  const uygunsuz = kelimeler.some(kelimeYasak) || kelimeYasak(bitisik) || icindeYasak;
+  if (uygunsuz) return { ok: false, mesaj: 'Bu takma ad uygun değil. Lütfen başka bir ad seç.' };
+  return { ok: true, ad };
+}
+
 // Soru resmi (data URL). Kaynağı kurallarla sınırlı (yalnızca JPEG/WebP data URL) olsa da kaçışlanır.
 export function resimHtml(src) {
   return `<img src="${esc(src)}" alt="Soru resmi" loading="eager" decoding="async">`;

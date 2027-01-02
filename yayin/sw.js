@@ -1,7 +1,7 @@
 // Ana ekrana eklenebilmesi için basit servis çalışanı.
 // Önce internetten en güncel dosyayı almaya çalışır; internet yoksa kayıtlı kopyayı gösterir.
 // Firebase istekleri (başka alan adları) hiç önbelleğe alınmaz.
-const ONBELLEK = 'sinif-nabzi-v3';
+const ONBELLEK = 'sinif-nabzi-v4';
 const DOSYALAR = ['./', 'index.html', 'style.css', 'firebase-config.js', 'js/ogrenci.js', 'manifest.webmanifest', 'ikon/ikon-192.png', 'katex/katex.min.css'];
 
 self.addEventListener('install', (e) => {

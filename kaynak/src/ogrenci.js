@@ -2,10 +2,10 @@
 // Öğrenci yalnızca tek bir belgeyi dinler: sessions/{oturumId}. Başka öğrencilerin
 // cevaplarını hiç okumaz. Sonuç yüzdeleri bu belgeye yönetici tarafından hazır yazılır.
 import { signInAnonymously, onAuthStateChanged } from 'firebase/auth';
-import { doc, getDoc, setDoc, onSnapshot, serverTimestamp } from 'firebase/firestore';
+import { doc, getDoc, setDoc, onSnapshot, serverTimestamp, deleteField } from 'firebase/firestore';
 import {
   firebaseBaslat, saatiEsitle, sunucuSimdi, saatEsitlendi, HARFLER, esc, mat, goster, $,
-  sonucKartlari, secenekCubuklari, genelHtml, ekranAcikTut, hataMetni, resimHtml,
+  sonucKartlari, secenekCubuklari, genelHtml, ekranAcikTut, hataMetni, resimHtml, takmaAdDenetle,
 } from './ortak.js';
 
 let auth; let db;
@@ -21,7 +21,13 @@ const d = {
   gonderiliyor: false,
   cevaplar: {},         // { soruIndex: secim }
   sayacId: null,
+  takmaAd: '',          // isteğe bağlı takma ad (bu cihazda hatırlanır)
 };
+
+// Takma ad bu cihazda hatırlanır; bir sonraki derste kutuda hazır gelir.
+const TAKMA_ANAHTAR = 'sinifNabzi.takmaAd';
+function takmaAdOku() { try { return localStorage.getItem(TAKMA_ANAHTAR) || ''; } catch (e) { return ''; } }
+function takmaAdSakla(ad) { try { if (ad) localStorage.setItem(TAKMA_ANAHTAR, ad); else localStorage.removeItem(TAKMA_ANAHTAR); } catch (e) { /* gizli sekme */ } }
 
 function hata(mesaj) {
   $('#hata-metni').innerHTML = mesaj;
@@ -67,6 +73,12 @@ function basla() {
   });
 
   $('#kod-form').addEventListener('submit', kodIleKatil);
+  $('#takma-form').addEventListener('submit', takmaAdKaydet);
+  // Daha önce yazılmış takma ad geçerliyse kutuda hazır gelir ve katılırken kaydedilir.
+  const eski = takmaAdDenetle(takmaAdOku());
+  d.takmaAd = eski.ok ? eski.ad : '';
+  $('#takma-ad').value = d.takmaAd;
+  if (d.takmaAd) takmaDurum(`Hoş geldin, ${d.takmaAd}!`, 'tamam');
   // Resme dokununca tam boyutta göster / küçült
   document.addEventListener('click', (ev) => {
     const img = ev.target.closest('.soru-resim img');
@@ -93,8 +105,30 @@ async function kodIleKatil(ev) {
 }
 
 async function katilimYaz() {
-  await setDoc(doc(db, 'sessions', d.sid, 'participants', d.uid), { joinedAt: serverTimestamp() });
+  // merge: öğretmenin gizleme bayrağı (hidden) korunur; takma ad silinirse alan kaldırılır.
+  await setDoc(doc(db, 'sessions', d.sid, 'participants', d.uid),
+    { joinedAt: serverTimestamp(), nick: d.takmaAd || deleteField() }, { merge: true });
   d.katildi = true;
+}
+
+function takmaDurum(metin, tur = '') {
+  const p = $('#takma-durum'); p.textContent = metin; p.className = `kucuk ${tur}`;
+}
+
+async function takmaAdKaydet(ev) {
+  ev.preventDefault();
+  const sonuc = takmaAdDenetle($('#takma-ad').value);
+  if (!sonuc.ok) { takmaDurum(sonuc.mesaj, 'uyari'); return; }
+  d.takmaAd = sonuc.ad;
+  $('#takma-ad').value = sonuc.ad;
+  takmaAdSakla(sonuc.ad);
+  if (!d.sid) return;
+  try {
+    await katilimYaz();
+    takmaDurum(sonuc.ad ? `Hoş geldin, ${sonuc.ad}!` : 'Takma adsız katılıyorsun.', 'tamam');
+  } catch (e) {
+    takmaDurum(`Kaydedilemedi: ${hataMetni(e)}`, 'uyari');
+  }
 }
 
 function katil(sid) {
